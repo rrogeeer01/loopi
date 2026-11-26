@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOOPI — Moda infantil cercana, sencilla y consciente</title>
+  <link rel="icon" type="image/png" href="assets/loopi-logo.png" />
+  <link rel="apple-touch-icon" href="assets/loopi-logo.png" />
+  <meta name="description" content="LOOPI: ropa infantil cómoda, sencilla y responsable en algodón orgánico y lino natural. Pensada para familias reales y días sin prisas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Barra superior informativa -->
+  <div class="announcement-bar">
+    <span>Envío gratuito desde 50 €</span>
+    <span class="dot">·</span>
+    <span>Algodón 100 % orgánico y lino natural</span>
+    <span class="dot">·</span>
+    <span>Tallas reales de 0 a 10 años</span>
+  </div>
+
+  <!-- Cabecera -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand-link" aria-label="Inicio de LOOPI">
+        <img src="assets/loopi-logo.png" alt="LOOPI" class="brand-logo" />
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#coleccion">Colección</a>
+        <a href="#subir-prenda" class="admin-only" hidden>Gestionar prendas</a>
+        <a href="#filosofia">Nuestra filosofía</a>
+        <a href="#tallas">Guía de tallas</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="adminAuthBtn">Acceso admin</button>
+        <button type="button" class="btn btn-cart" id="openCartBtn" aria-label="Abrir carrito">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span>Carrito</span>
+          <span class="cart-badge" id="cartCountBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="pill-tag">Moda infantil honesta · Slow fashion</span>
+          <h1>Ropa cómoda para peques reales y días sin prisas.</h1>
+          <p class="hero-lead">
+            En <strong>LOOPI</strong> creemos en una ropa infantil sencilla, suave y duradera. Prendas en tonos naturales, algodón orgánico y lino pensadas para jugar, mancharse y pasar de hermano a hermano.
+          </p>
+          <div class="hero-ctas">
+            <a href="#coleccion" class="btn btn-primary">Ver colección</a>
+            <a href="#filosofia" class="btn btn-secondary">Nuestra filosofía</a>
+          </div>
+          <ul class="hero-values" aria-label="Valores de marca">
+            <li>
+              <span class="value-dot dot-blue"></span>
+              Tejidos orgánicos certificados
+            </li>
+            <li>
+              <span class="value-dot dot-olive"></span>
+              Diseños unisex y atemporales
+            </li>
+            <li>
+              <span class="value-dot dot-terracotta"></span>
+              Cercana y sin pretensiones
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-card-stack">
+            <div class="hero-photo-frame main-frame">
+              <img id="heroImg" src="assets/prod-peto.jpg" alt="Prenda destacada LOOPI" />
+              <div class="frame-caption">
+                <span id="heroCaptionLeft">Lino y algodón orgánico</span>
+                <strong id="heroCaptionRight">Hecho para jugar</strong>
+              </div>
+            </div>
+            <div class="hero-mini-card">
+              <img src="assets/loopi-logo.png" alt="" class="mini-logo" />
+              <p id="heroQuote">«Menos armario, más vida cotidiana.»</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo -->
+    <section class="section" id="coleccion">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Colección de temporada</span>
+            <h2>Básicos honestos para su día a día</h2>
+            <p class="section-desc">Elige la talla directamente en cada prenda y añádela al carrito con un clic.</p>
+          </div>
+          <div class="search-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input type="search" id="searchInput" placeholder="Buscar camiseta, lino, peto..." aria-label="Buscar prendas" />
+          </div>
+        </div>
+
+        <div class="filter-bar" id="categoryFilters" role="tablist" aria-label="Filtrar por categoría">
+          <button type="button" class="filter-pill active" data-category="Todas">Todas</button>
+          <button type="button" class="filter-pill" data-category="Camisetas y tops">Camisetas y tops</button>
+          <button type="button" class="filter-pill" data-category="Petos y conjuntos">Petos y conjuntos</button>
+          <button type="button" class="filter-pill" data-category="Punto y abrigo">Punto y abrigo</button>
+          <button type="button" class="filter-pill" data-category="Pantalones">Pantalones</button>
+          <button type="button" class="filter-pill admin-only" data-category="Subidas" hidden>Subidas por ti</button>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+          <!-- Renderizado dinámico desde app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Estudio para subir y gestionar prendas (solo Admin) -->
+    <section class="section section-alt admin-only" id="subir-prenda" hidden>
+      <div class="container">
+        <div class="admin-banner">
+          <div>
+            <span class="eyebrow">Modo Administración activo</span>
+            <h2>Gestión del catálogo LOOPI</h2>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="logoutAdminBtn">Cerrar sesión admin</button>
+        </div>
+
+        <div class="upload-wrapper">
+          <div class="upload-intro">
+            <h3>Añadir nueva prenda</h3>
+            <p>
+              Sube o pega una fotografía de la prenda, escribe una descripción clara, elige las tallas disponibles y publícala al instante.
+            </p>
+            <div class="upload-tips">
+              <div class="tip-item">
+                <strong>1. Imagen directa o pegada</strong>
+                <span>Arrastra una foto desde tu ordenador, selecciónala o pégala directamente con <kbd>Ctrl + V</kbd>.</span>
+              </div>
+              <div class="tip-item">
+                <strong>2. Descripción transparente</strong>
+                <span>Cuenta cómo sienta, su tejido (algodón, lino...) y por qué facilita el día a día.</span>
+              </div>
+              <div class="tip-item">
+                <strong>3. Tallas reales</strong>
+                <span>Marca las tallas disponibles para que las familias puedan elegirlas antes de ir al carrito.</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="upload-form" id="uploadForm">
+            <!-- Zona de imagen -->
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Subir o pegar imagen de la prenda">
+              <input type="file" id="imageInput" accept="image/*" hidden />
+              <div class="dropzone-empty" id="dropzoneEmpty">
+                <div class="dropzone-icon">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                    <circle cx="9" cy="9" r="2" />
+                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                  </svg>
+                </div>
+                <p><strong>Haz clic para subir una foto</strong> o arrástrala aquí</p>
+                <span>También puedes pegar una imagen con Ctrl + V (PNG, JPG, WebP)</span>
+              </div>
+              <div class="dropzone-preview" id="dropzonePreview" hidden>
+                <img id="previewImg" src="" alt="Vista previa de la prenda" />
+                <button type="button" class="btn-remove-img" id="removeImgBtn" title="Cambiar imagen">Cambiar foto</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prodName">Nombre de la prenda *</label>
+                <input type="text" id="prodName" required placeholder="Ej. Camisa ligera de lino arena" />
+              </div>
+              <div class="form-group">
+                <label for="prodPrice">Precio (€) *</label>
+                <input type="number" id="prodPrice" required min="1" step="0.5" placeholder="24.00" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prodCategory">Categoría *</label>
+                <select id="prodCategory" required>
+                  <option value="Camisetas y tops">Camisetas y tops</option>
+                  <option value="Petos y conjuntos">Petos y conjuntos</option>
+                  <option value="Punto y abrigo">Punto y abrigo</option>
+                  <option value="Pantalones">Pantalones</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="prodMaterial">Tejido / Material</label>
+                <input type="text" id="prodMaterial" placeholder="Ej. 100 % Algodón orgánico" value="100 % Algodón orgánico" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prodDescription">Descripción de la prenda *</label>
+              <textarea id="prodDescription" rows="3" required placeholder="Describe el tacto, la comodidad, el corte amplio y cómo facilita vestirse cada mañana..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Tallas disponibles *</label>
+              <div class="size-checkboxes" id="uploadSizeOptions">
+                <button type="button" class="size-toggle" data-size="0-3m">0-3m</button>
+                <button type="button" class="size-toggle" data-size="3-6m">3-6m</button>
+                <button type="button" class="size-toggle active" data-size="6-12m">6-12m</button>
+                <button type="button" class="size-toggle active" data-size="1-2a">1-2a</button>
+                <button type="button" class="size-toggle active" data-size="2-3a">2-3a</button>
+                <button type="button" class="size-toggle active" data-size="4-5a">4-5a</button>
+                <button type="button" class="size-toggle" data-size="6-7a">6-7a</button>
+                <button type="button" class="size-toggle" data-size="8-9a">8-9a</button>
+                <button type="button" class="size-toggle" data-size="10a">10a</button>
+              </div>
+              <div class="custom-size-row">
+                <input type="text" id="customSizeInput" placeholder="Otra talla (ej. 12-18m)" />
+                <button type="button" class="btn btn-ghost btn-sm" id="addCustomSizeBtn">Añadir talla</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-full">Publicar prenda en el catálogo</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-catalog-manager">
+          <div class="admin-manager-header">
+            <h3>Prendas publicadas en el catálogo</h3>
+            <button type="button" class="btn-link-muted" id="resetDemoBtn">Restablecer catálogo inicial</button>
+          </div>
+          <div class="admin-product-list" id="adminProductList">
+            <!-- Renderizado dinámico en modo admin -->
+          </div>
+        </div>
+
+        <div class="admin-catalog-manager">
+          <div class="admin-manager-header">
+            <h3>Editar tarjeta destacada de portada</h3>
+            <button type="button" class="btn-link-muted" id="resetHeroBtn">Restablecer portada</button>
+          </div>
+          <form class="hero-edit-form" id="heroEditForm">
+            <div class="hero-edit-grid">
+              <div class="dropzone hero-dropzone" id="heroDropzone" tabindex="0" role="button" aria-label="Cambiar foto de portada">
+                <input type="file" id="heroImageInput" accept="image/*" hidden />
+                <div class="dropzone-preview">
+                  <img id="heroPreviewImg" src="assets/prod-peto.jpg" alt="Vista previa de portada" />
+                  <span class="btn-remove-img">Cambiar foto de portada</span>
+                </div>
+              </div>
+              <div class="hero-edit-fields">
+                <div class="form-group">
+                  <label for="heroCaptionLeftInput">Texto izquierdo</label>
+                  <input type="text" id="heroCaptionLeftInput" required />
+                </div>
+                <div class="form-group">
+                  <label for="heroCaptionRightInput">Texto derecho</label>
+                  <input type="text" id="heroCaptionRightInput" required />
+                </div>
+                <div class="form-group">
+                  <label for="heroQuoteInput">Frase destacada</label>
+                  <input type="text" id="heroQuoteInput" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios de portada</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filosofía de marca -->
+    <section class="section" id="filosofia">
+      <div class="container">
+        <div class="philosophy-header">
+          <span class="eyebrow">Nuestro ADN de marca</span>
+          <h2>Una alternativa cercana, sencilla y responsable</h2>
+          <p>
+            LOOPI nace para hacer más fácil el día a día de las familias, apostando por una forma de consumir más consciente, honesta y sin complicaciones.
+          </p>
+        </div>
+
+        <div class="dna-grid">
+          <article class="dna-card">
+            <div class="dna-badge badge-blue">Cercanía · El Amigo</div>
+            <h3>Moda democrática para cuerpos reales</h3>
+            <p>
+              No diseñamos para un escaparate perfecto, sino para mañanas con prisa, meriendas en el parque y niños que se mueven con libertad. Prendas cómodas, fáciles de poner y con las que cualquier familia se siente identificada.
+            </p>
+          </article>
+
+          <article class="dna-card">
+            <div class="dna-badge badge-olive">Naturalidad · El Inocente</div>
+            <h3>La belleza de lo básico y transparente</h3>
+            <p>
+              Tonos suaves, pasteles y crudos que combinan entre sí sin esfuerzo. Trabajamos con algodón orgánico y lino respetuosos con la piel infantil y con quienes confeccionan cada costura.
+            </p>
+          </article>
+
+          <article class="dna-card">
+            <div class="dna-badge badge-terracotta">Confianza · Slow Fashion</div>
+            <h3>Hecho para durar y compartirse</h3>
+            <p>
+              Costuras reforzadas, patrones amplios que crecen con ellos y mensajes claros, sin letra pequeña. Queremos que cada prenda LOOPI viva muchas historias antes de despedirse.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guía de tallas -->
+    <section class="section section-alt" id="tallas">
+      <div class="container size-guide-box">
+        <div>
+          <span class="eyebrow">Sin dudas al elegir</span>
+          <h2>Guía de tallas reales</h2>
+          <p>Nuestros patrones son cómodos y ligeramente amplios para respetar el movimiento natural.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="size-table">
+            <thead>
+              <tr>
+                <th>Talla</th>
+                <th>Edad orientativa</th>
+                <th>Altura (cm)</th>
+                <th>Contorno pecho (cm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>6-12m</strong></td><td>6 a 12 meses</td><td>68 – 80 cm</td><td>47 – 50 cm</td></tr>
+              <tr><td><strong>1-2a</strong></td><td>1 a 2 años</td><td>80 – 92 cm</td><td>50 – 53 cm</td></tr>
+              <tr><td><strong>2-3a</strong></td><td>2 a 3 años</td><td>92 – 98 cm</td><td>53 – 55 cm</td></tr>
+              <tr><td><strong>4-5a</strong></td><td>4 a 5 años</td><td>104 – 110 cm</td><td>56 – 59 cm</td></tr>
+              <tr><td><strong>6-7a</strong></td><td>6 a 7 años</td><td>116 – 122 cm</td><td>60 – 63 cm</td></tr>
+              <tr><td><strong>8-9a</strong></td><td>8 a 9 años</td><td>128 – 134 cm</td><td>64 – 68 cm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/loopi-logo.png" alt="LOOPI" class="footer-logo" />
+        <p>Moda infantil cercana, sencilla y consciente. Algodón orgánico y lino para la vida cotidiana.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#coleccion">Colección</a>
+        <a href="#filosofia">Filosofía</a>
+        <a href="#tallas">Guía de tallas</a>
+      </div>
+      <div class="footer-meta">
+        <p>© 2026 LOOPI · Hecho con cariño para familias reales.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal detalle de prenda -->
+  <div class="modal-backdrop" id="productModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="closeProductModal" aria-label="Cerrar detalle">×</button>
+      <div class="modal-grid">
+        <div class="modal-image-wrap">
+          <img id="modalImg" src="" alt="" />
+        </div>
+        <div class="modal-body">
+          <span class="modal-category" id="modalCategory"></span>
+          <h3 id="modalTitle"></h3>
+          <p class="modal-price" id="modalPrice"></p>
+          <p class="modal-material" id="modalMaterial"></p>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <div class="modal-size-block">
+            <span class="size-label">Selecciona una talla:</span>
+            <div class="size-pills" id="modalSizes"></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-primary btn-full" id="modalAddToCartBtn">Añadir al carrito</button>
+            <button type="button" class="btn btn-ghost btn-sm danger-text" id="modalDeleteBtn" hidden>Eliminar prenda subida</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Carrito -->
+  <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Carrito de compra" hidden>
+    <div class="cart-header">
+      <h3>Tu carrito LOOPI</h3>
+      <button type="button" class="modal-close" id="closeCartBtn" aria-label="Cerrar carrito">×</button>
+    </div>
+
+    <div class="shipping-progress" id="shippingProgress">
+      <p id="shippingText">Te faltan <strong>50,00 €</strong> para envío gratuito</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="shippingFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <!-- Renderizado dinámico -->
+    </div>
+
+    <div class="cart-footer" id="cartFooter">
+      <div class="cart-summary-row">
+        <span>Subtotal</span>
+        <strong id="cartSubtotal">0,00 €</strong>
+      </div>
+      <p class="cart-note">Impuestos incluidos. Envíos en embalaje reciclado sin plásticos.</p>
+      <button type="button" class="btn btn-primary btn-full" id="checkoutBtn">Finalizar pedido</button>
+    </div>
+  </aside>
+
+  <!-- Modal acceso Admin -->
+  <div class="modal-backdrop" id="adminModalBackdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <button type="button" class="modal-close" id="closeAdminModal" aria-label="Cerrar acceso admin">×</button>
+      <form class="admin-login-form" id="adminLoginForm">
+        <span class="eyebrow">Área privada</span>
+        <h3 id="adminModalTitle">Entrar como administrador</h3>
+        <p class="section-desc">Introduce la contraseña para gestionar y subir prendas al catálogo.</p>
+        <div class="form-group">
+          <label for="adminPasswordInput">Contraseña</label>
+          <input type="password" id="adminPasswordInput" required placeholder="••••" autocomplete="current-password" />
+        </div>
+        <p class="form-error" id="adminLoginError" hidden>Contraseña incorrecta. Inténtalo de nuevo.</p>
+        <button type="submit" class="btn btn-primary btn-full">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast notificación -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
