@@ -123,6 +123,21 @@ a {
   color: var(--text);
 }
 
+.main-nav a.nav-highlight {
+  background-color: var(--olive-soft);
+  color: var(--olive);
+  border: 1px solid #cdd7c4;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.main-nav a.nav-highlight:hover {
+  background-color: var(--olive);
+  border-color: var(--olive);
+  color: #fff;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
