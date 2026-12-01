@@ -1,9 +1,12 @@
 const STORAGE_PRODUCTS_KEY = "loopi_products_v1";
 const STORAGE_HERO_KEY = "loopi_hero_v1";
 const STORAGE_CART_KEY = "loopi_cart_v1";
+const STORAGE_RETURNS_KEY = "loopi_returns_v1";
+const STORAGE_DISCOUNT_KEY = "loopi_discount_v1";
 const SESSION_ADMIN_KEY = "loopi_admin_auth";
 const ADMIN_PASSWORD = "1234";
 const FREE_SHIPPING_THRESHOLD = 50;
+const CIRCULAR_PROMO_CODE = "LOOPI20";
 
 const DEFAULT_HERO = {
   image: "assets/prod-peto.jpg",
@@ -67,6 +70,8 @@ const DEFAULT_PRODUCTS = [
 let products = loadProductsSync();
 let heroConfig = loadHeroSync();
 let cart = loadCart();
+let returnsList = loadReturns();
+let hasCircularDiscount = localStorage.getItem(STORAGE_DISCOUNT_KEY) === "true";
 let isAdmin = sessionStorage.getItem(SESSION_ADMIN_KEY) === "true";
 let activeCategory = "Todas";
 let searchQuery = "";
@@ -138,6 +143,18 @@ const heroCaptionLeftInput = document.getElementById("heroCaptionLeftInput");
 const heroCaptionRightInput = document.getElementById("heroCaptionRightInput");
 const heroQuoteInput = document.getElementById("heroQuoteInput");
 const resetHeroBtn = document.getElementById("resetHeroBtn");
+
+const returnForm = document.getElementById("returnForm");
+const returnSuccessBox = document.getElementById("returnSuccessBox");
+const applyReturnDiscountBtn = document.getElementById("applyReturnDiscountBtn");
+const newReturnBtn = document.getElementById("newReturnBtn");
+const adminReturnsList = document.getElementById("adminReturnsList");
+
+const cartPromoInput = document.getElementById("cartPromoInput");
+const applyPromoBtn = document.getElementById("applyPromoBtn");
+const removePromoBtn = document.getElementById("removePromoBtn");
+const cartDiscountRow = document.getElementById("cartDiscountRow");
+const cartDiscountAmount = document.getElementById("cartDiscountAmount");
 
 // Inicialización
 renderHero();
@@ -277,6 +294,19 @@ function loadCart() {
 
 function saveCart() {
   localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+}
+
+function loadReturns() {
+  try {
+    const raw = localStorage.getItem(STORAGE_RETURNS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveReturns() {
+  localStorage.setItem(STORAGE_RETURNS_KEY, JSON.stringify(returnsList));
 }
 
 function formatPrice(value) {
@@ -558,6 +588,88 @@ function bindEvents() {
     syncHeroFormFields();
     showToast("Portada restablecida");
   });
+
+  // Segunda Vida / Devolución circular (-20%)
+  returnForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const item = {
+      id: `ret-${Date.now()}`,
+      name: document.getElementById("returnItemName").value.trim(),
+      size: document.getElementById("returnItemSize").value,
+      condition: document.getElementById("returnCondition").value,
+      family: document.getElementById("returnFamilyEmail").value.trim(),
+      date: new Date().toLocaleDateString("es-ES"),
+    };
+    returnsList.unshift(item);
+    saveReturns();
+    if (isAdmin) renderAdminReturnsList();
+    returnForm.hidden = true;
+    returnSuccessBox.hidden = false;
+    showToast("Devolución registrada · Código LOOPI20 listo");
+  });
+
+  applyReturnDiscountBtn.addEventListener("click", () => {
+    activateCircularDiscount();
+    openCart();
+  });
+
+  newReturnBtn.addEventListener("click", () => {
+    returnForm.reset();
+    returnSuccessBox.hidden = true;
+    returnForm.hidden = false;
+  });
+
+  applyPromoBtn.addEventListener("click", () => {
+    const code = cartPromoInput.value.trim().toUpperCase();
+    if (code === CIRCULAR_PROMO_CODE) {
+      activateCircularDiscount();
+      cartPromoInput.value = "";
+    } else {
+      showToast("Código no válido. Registra tu prenda en Segunda Vida para usar LOOPI20.");
+    }
+  });
+
+  removePromoBtn.addEventListener("click", () => {
+    hasCircularDiscount = false;
+    localStorage.removeItem(STORAGE_DISCOUNT_KEY);
+    renderCart();
+    showToast("Descuento retirado");
+  });
+}
+
+function activateCircularDiscount() {
+  hasCircularDiscount = true;
+  localStorage.setItem(STORAGE_DISCOUNT_KEY, "true");
+  renderCart();
+  showToast("Descuento Segunda Vida (-20 %) aplicado al carrito");
+}
+
+function renderAdminReturnsList() {
+  if (!adminReturnsList || !isAdmin) return;
+  if (returnsList.length === 0) {
+    adminReturnsList.innerHTML = `<p class="section-desc">Todavía no hay solicitudes de devolución.</p>`;
+    return;
+  }
+  adminReturnsList.innerHTML = "";
+  returnsList.forEach((r) => {
+    const row = document.createElement("div");
+    row.className = "admin-product-row";
+    row.innerHTML = `
+      <div class="admin-product-info">
+        <div>
+          <strong>${escapeHtml(r.name)} (Talla ${escapeHtml(r.size)})</strong>
+          <span>${escapeHtml(r.condition)} · ${escapeHtml(r.family)} · ${escapeHtml(r.date)}</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm danger-text">Borrar</button>
+    `;
+    row.querySelector("button").addEventListener("click", () => {
+      returnsList = returnsList.filter((item) => item.id !== r.id);
+      saveReturns();
+      renderAdminReturnsList();
+    });
+    adminReturnsList.appendChild(row);
+  });
 }
 
 function syncAdminUI() {
@@ -569,6 +681,7 @@ function syncAdminUI() {
     adminAuthBtn.classList.add("btn-admin-active");
     renderAdminProductList();
     syncHeroFormFields();
+    renderAdminReturnsList();
   } else {
     adminAuthBtn.textContent = "Acceso admin";
     adminAuthBtn.classList.remove("btn-admin-active");
@@ -802,16 +915,20 @@ function addToCart(productId, size) {
 
 function renderCart() {
   const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
-  const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const rawSubtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const discount = hasCircularDiscount ? rawSubtotal * 0.2 : 0;
+  const finalTotal = Math.max(0, rawSubtotal - discount);
 
   cartCountBadge.textContent = totalCount;
-  cartSubtotalEl.textContent = formatPrice(subtotal);
+  cartDiscountRow.hidden = !(hasCircularDiscount && rawSubtotal > 0);
+  cartDiscountAmount.textContent = `-${formatPrice(discount)}`;
+  cartSubtotalEl.textContent = formatPrice(finalTotal);
 
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const pct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - finalTotal);
+  const pct = Math.min(100, (finalTotal / FREE_SHIPPING_THRESHOLD) * 100);
   shippingFill.style.width = `${pct}%`;
 
-  if (remaining === 0 && subtotal > 0) {
+  if (remaining === 0 && finalTotal > 0) {
     shippingText.innerHTML = `¡Genial! Ya tienes <strong>envío gratuito</strong>`;
   } else {
     shippingText.innerHTML = `Te faltan <strong>${formatPrice(remaining)}</strong> para envío gratuito`;

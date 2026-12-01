@@ -31,6 +31,7 @@
 
       <nav class="main-nav" aria-label="Navegación principal">
         <a href="#coleccion">Colección</a>
+        <a href="#segunda-vida">Segunda vida (-20 %)</a>
         <a href="#subir-prenda" class="admin-only" hidden>Gestionar prendas</a>
         <a href="#filosofia">Nuestra filosofía</a>
         <a href="#tallas">Guía de tallas</a>
@@ -285,6 +286,15 @@
             </div>
           </form>
         </div>
+
+        <div class="admin-catalog-manager">
+          <div class="admin-manager-header">
+            <h3>Solicitudes de Segunda Vida recibidas</h3>
+          </div>
+          <div class="admin-product-list" id="adminReturnsList">
+            <!-- Renderizado dinámico en modo admin -->
+          </div>
+        </div>
       </div>
     </section>
 
@@ -357,6 +367,98 @@
         </div>
       </div>
     </section>
+
+    <!-- Segunda Vida / Economía Circular (-20%) -->
+    <section class="section" id="segunda-vida">
+      <div class="container">
+        <div class="circular-wrapper">
+          <div class="circular-intro">
+            <span class="eyebrow">LOOPI Circular · Segunda Vida</span>
+            <h2>¿Le ha quedado pequeña su prenda? Devuélvela y llévate un 20 % de descuento</h2>
+            <p class="section-desc">
+              Los niños crecen rápido, pero nuestra ropa está hecha para durar mucho más. Cuando una prenda LOOPI ya haya cumplido su etapa contigo después de mucho uso, devuélvenosla para que podamos reciclarla o darle una segunda vida y disfruta de un <strong>20 % de descuento</strong> en tu próxima compra.
+            </p>
+
+            <div class="circular-steps">
+              <div class="circular-step">
+                <span class="step-num">1</span>
+                <div>
+                  <strong>Úsala todo lo que necesite</strong>
+                  <span>Disfrutad la prenda en el parque, en casa y en su día a día mientras le sirva.</span>
+                </div>
+              </div>
+              <div class="circular-step">
+                <span class="step-num">2</span>
+                <div>
+                  <strong>Regístrala cuando le quede pequeña</strong>
+                  <span>Indícanos qué prenda devuelves para que podamos recogerla y reciclarla.</span>
+                </div>
+              </div>
+              <div class="circular-step">
+                <span class="step-num">3</span>
+                <div>
+                  <strong>Recibe tu 20 % de descuento</strong>
+                  <span>Obtén tu código al instante y úsalo en la siguiente talla en tu carrito.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="circular-card">
+            <form class="circular-form" id="returnForm">
+              <h3>Registrar prenda para reciclar</h3>
+              <div class="form-group">
+                <label for="returnItemName">¿Qué prenda LOOPI quieres devolver? *</label>
+                <input type="text" id="returnItemName" required placeholder="Ej. Peto de lino verde salvia" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="returnItemSize">Talla que llevaba *</label>
+                  <select id="returnItemSize" required>
+                    <option value="0-3m">0-3m</option>
+                    <option value="3-6m">3-6m</option>
+                    <option value="6-12m">6-12m</option>
+                    <option value="1-2a" selected>1-2a</option>
+                    <option value="2-3a">2-3a</option>
+                    <option value="4-5a">4-5a</option>
+                    <option value="6-7a">6-7a</option>
+                    <option value="8-9a">8-9a</option>
+                    <option value="10a">10a</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="returnCondition">Estado tras su uso *</label>
+                  <select id="returnCondition" required>
+                    <option value="Muy buen estado">Muy buen estado</option>
+                    <option value="Con uso normal">Con uso normal</option>
+                    <option value="Para reciclar / reparar">Para reciclar / reparar</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="returnFamilyEmail">Tu nombre o correo electrónico *</label>
+                <input type="text" id="returnFamilyEmail" required placeholder="Ej. familia@ejemplo.com" />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Solicitar devolución y obtener 20 %</button>
+            </form>
+
+            <div class="return-success" id="returnSuccessBox" hidden>
+              <span class="pill-tag">¡Gracias por cerrar el círculo!</span>
+              <h3>Tu código de 20 % de descuento está listo</h3>
+              <p>Hemos registrado tu prenda para darle una segunda vida. Usa este código en tu próxima compra:</p>
+              <div class="promo-code-box">
+                <strong>LOOPI20</strong>
+                <button type="button" class="btn btn-primary btn-sm" id="applyReturnDiscountBtn">Aplicar 20 % al carrito</button>
+              </div>
+              <button type="button" class="btn-link-muted" id="newReturnBtn">Registrar otra prenda</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -368,6 +470,7 @@
       </div>
       <div class="footer-links">
         <a href="#coleccion">Colección</a>
+        <a href="#segunda-vida">Segunda vida (-20 %)</a>
         <a href="#filosofia">Filosofía</a>
         <a href="#tallas">Guía de tallas</a>
       </div>
@@ -426,8 +529,16 @@
     </div>
 
     <div class="cart-footer" id="cartFooter">
+      <div class="cart-promo-row">
+        <input type="text" id="cartPromoInput" placeholder="Código Segunda Vida (LOOPI20)" aria-label="Código de descuento" />
+        <button type="button" class="btn btn-ghost btn-sm" id="applyPromoBtn">Aplicar</button>
+      </div>
+      <div class="cart-summary-row" id="cartDiscountRow" hidden>
+        <span>Descuento Segunda Vida (-20 %) <button type="button" class="cart-remove" id="removePromoBtn">Quitar</button></span>
+        <strong class="discount-amount" id="cartDiscountAmount">-0,00 €</strong>
+      </div>
       <div class="cart-summary-row">
-        <span>Subtotal</span>
+        <span>Total</span>
         <strong id="cartSubtotal">0,00 €</strong>
       </div>
       <p class="cart-note">Impuestos incluidos. Envíos en embalaje reciclado sin plásticos.</p>
