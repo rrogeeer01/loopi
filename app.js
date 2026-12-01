@@ -169,6 +169,7 @@ const cartPromoInput = document.getElementById("cartPromoInput");
 const applyPromoBtn = document.getElementById("applyPromoBtn");
 const removePromoBtn = document.getElementById("removePromoBtn");
 const cartDiscountRow = document.getElementById("cartDiscountRow");
+const cartDiscountLabel = document.getElementById("cartDiscountLabel");
 const cartDiscountAmount = document.getElementById("cartDiscountAmount");
 
 // Inicialización
@@ -1130,11 +1131,19 @@ function addToCart(productId, size) {
 function renderCart() {
   const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
   const rawSubtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const discount = hasCircularDiscount ? rawSubtotal * 0.2 : 0;
+  const mostExpensiveItem =
+    cart.length > 0
+      ? cart.reduce((best, item) => (item.price > best.price ? item : best), cart[0])
+      : null;
+  const discount =
+    hasCircularDiscount && mostExpensiveItem ? mostExpensiveItem.price * 0.2 : 0;
   const finalTotal = Math.max(0, rawSubtotal - discount);
 
   cartCountBadge.textContent = totalCount;
-  cartDiscountRow.hidden = !(hasCircularDiscount && rawSubtotal > 0);
+  cartDiscountRow.hidden = !(hasCircularDiscount && mostExpensiveItem);
+  if (mostExpensiveItem && cartDiscountLabel) {
+    cartDiscountLabel.textContent = `20 % en «${mostExpensiveItem.name}»`;
+  }
   cartDiscountAmount.textContent = `-${formatPrice(discount)}`;
   cartSubtotalEl.textContent = formatPrice(finalTotal);
 
