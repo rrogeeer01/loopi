@@ -677,6 +677,7 @@ function bindEvents() {
     const itemName = document.getElementById("returnItemName").value.trim();
     const size = document.getElementById("returnItemSize").value;
     const condition = document.getElementById("returnCondition").value;
+    const notes = document.getElementById("returnNotes").value.trim();
     const contact = document.getElementById("returnContact").value.trim();
 
     if (!/\S+\s+\S+/.test(fullName)) {
@@ -705,6 +706,7 @@ function bindEvents() {
       name: itemName,
       size,
       condition,
+      notes,
       contact,
       image: returnImageDataUrl,
       status: "pendiente",
@@ -847,6 +849,7 @@ function renderAdminReturnsList() {
         <div>
           <strong>${escapeHtml(r.name)} (Talla ${escapeHtml(r.size)}) <span class="status-badge ${statusClass}">${statusLabel}</span></strong>
           <span>${escapeHtml(r.fullName || "")} · ${escapeHtml(r.contact || r.family || "")} · ${escapeHtml(r.condition)} · ${escapeHtml(r.date)}</span>
+          ${r.notes ? `<div style="font-size:0.82rem;color:var(--text);margin-top:0.25rem;">«${escapeHtml(r.notes)}»</div>` : ""}
         </div>
       </div>
       <div class="admin-return-actions">
