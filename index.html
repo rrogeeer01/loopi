@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261202" />
+  <link rel="stylesheet" href="styles.css?v=20261203" />
 </head>
 <body>
   <!-- Barra superior informativa -->
@@ -397,16 +397,22 @@
               <div class="circular-step">
                 <span class="step-num">3</span>
                 <div>
-                  <strong>Recibe tu 20 % de descuento</strong>
-                  <span>Obtén tu código al instante y úsalo en la siguiente talla en tu carrito.</span>
+                  <strong>Aprobación y 20 % de descuento</strong>
+                  <span>Nuestro equipo revisa la foto y, al aprobarla, se activa tu código para el carrito.</span>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="circular-card">
-            <form class="circular-form" id="returnForm">
+            <form class="circular-form" id="returnForm" novalidate>
               <h3>Registrar prenda para reciclar</h3>
+
+              <div class="form-group">
+                <label for="returnFullName">Nombre y apellidos *</label>
+                <input type="text" id="returnFullName" required placeholder="Ej. Laura García Martínez" />
+              </div>
+
               <div class="form-group">
                 <label for="returnItemName">¿Qué prenda LOOPI quieres devolver? *</label>
                 <input type="text" id="returnItemName" required placeholder="Ej. Peto de lino verde salvia" />
@@ -438,18 +444,37 @@
               </div>
 
               <div class="form-group">
-                <label for="returnFamilyEmail">Tu nombre o correo electrónico *</label>
-                <input type="text" id="returnFamilyEmail" required placeholder="Ej. familia@ejemplo.com" />
+                <label>Foto del estado de la prenda *</label>
+                <div class="dropzone return-dropzone" id="returnDropzone" tabindex="0" role="button" aria-label="Subir foto del estado de la prenda">
+                  <input type="file" id="returnImageInput" accept="image/*" hidden />
+                  <div class="dropzone-empty" id="returnDropzoneEmpty">
+                    <p><strong>Haz clic para subir una foto</strong> o arrástrala aquí</p>
+                    <span>Muestra el estado actual de la prenda (PNG, JPG, WebP)</span>
+                  </div>
+                  <div class="dropzone-preview" id="returnDropzonePreview" hidden>
+                    <img id="returnPreviewImg" src="" alt="Vista previa del estado de la prenda" />
+                    <button type="button" class="btn-remove-img" id="returnRemoveImgBtn">Cambiar foto</button>
+                  </div>
+                </div>
               </div>
 
-              <button type="submit" class="btn btn-primary btn-full">Solicitar devolución y obtener 20 %</button>
+              <div class="form-group">
+                <label for="returnContact">Teléfono o correo electrónico *</label>
+                <input type="text" id="returnContact" required placeholder="Ej. 612345678 o familia@ejemplo.com" />
+              </div>
+
+              <p class="form-error" id="returnFormError" hidden></p>
+
+              <button type="submit" class="btn btn-primary btn-full">Enviar solicitud de devolución</button>
             </form>
 
             <div class="return-success" id="returnSuccessBox" hidden>
-              <span class="pill-tag">¡Gracias por cerrar el círculo!</span>
-              <h3>Tu código de 20 % de descuento está listo</h3>
-              <p>Hemos registrado tu prenda para darle una segunda vida. Usa este código en tu próxima compra:</p>
-              <div class="promo-code-box">
+              <span class="status-badge status-pending" id="returnStatusBadge">Pendiente de revisión</span>
+              <h3 id="returnStatusTitle">Solicitud enviada</h3>
+              <p id="returnStatusDesc">
+                Nuestro equipo revisará la foto de tu prenda. En cuanto la aprobemos desde administración, aparecerá aquí tu código del 20 %.
+              </p>
+              <div class="promo-code-box" id="returnPromoBox" hidden>
                 <strong>LOOPI20</strong>
                 <button type="button" class="btn btn-primary btn-sm" id="applyReturnDiscountBtn">Aplicar 20 % al carrito</button>
               </div>
@@ -567,6 +592,6 @@
   <!-- Toast notificación -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=20261201"></script>
+  <script src="app.js?v=20261203"></script>
 </body>
 </html>

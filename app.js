@@ -2,6 +2,7 @@ const STORAGE_PRODUCTS_KEY = "loopi_products_v1";
 const STORAGE_HERO_KEY = "loopi_hero_v1";
 const STORAGE_CART_KEY = "loopi_cart_v1";
 const STORAGE_RETURNS_KEY = "loopi_returns_v1";
+const STORAGE_LAST_RETURN_ID_KEY = "loopi_last_return_id_v1";
 const STORAGE_DISCOUNT_KEY = "loopi_discount_v1";
 const SESSION_ADMIN_KEY = "loopi_admin_auth";
 const ADMIN_PASSWORD = "1234";
@@ -70,7 +71,9 @@ const DEFAULT_PRODUCTS = [
 let products = loadProductsSync();
 let heroConfig = loadHeroSync();
 let cart = loadCart();
-let returnsList = loadReturns();
+let returnsList = loadReturnsSync();
+let lastReturnId = localStorage.getItem(STORAGE_LAST_RETURN_ID_KEY) || "";
+let returnImageDataUrl = "";
 let hasCircularDiscount = localStorage.getItem(STORAGE_DISCOUNT_KEY) === "true";
 let isAdmin = sessionStorage.getItem(SESSION_ADMIN_KEY) === "true";
 let activeCategory = "Todas";
@@ -145,7 +148,19 @@ const heroQuoteInput = document.getElementById("heroQuoteInput");
 const resetHeroBtn = document.getElementById("resetHeroBtn");
 
 const returnForm = document.getElementById("returnForm");
+const returnDropzone = document.getElementById("returnDropzone");
+const returnImageInput = document.getElementById("returnImageInput");
+const returnDropzoneEmpty = document.getElementById("returnDropzoneEmpty");
+const returnDropzonePreview = document.getElementById("returnDropzonePreview");
+const returnPreviewImg = document.getElementById("returnPreviewImg");
+const returnRemoveImgBtn = document.getElementById("returnRemoveImgBtn");
+const returnFormError = document.getElementById("returnFormError");
+
 const returnSuccessBox = document.getElementById("returnSuccessBox");
+const returnStatusBadge = document.getElementById("returnStatusBadge");
+const returnStatusTitle = document.getElementById("returnStatusTitle");
+const returnStatusDesc = document.getElementById("returnStatusDesc");
+const returnPromoBox = document.getElementById("returnPromoBox");
 const applyReturnDiscountBtn = document.getElementById("applyReturnDiscountBtn");
 const newReturnBtn = document.getElementById("newReturnBtn");
 const adminReturnsList = document.getElementById("adminReturnsList");
@@ -161,6 +176,7 @@ renderHero();
 syncAdminUI();
 renderProducts();
 renderCart();
+renderReturnStatusBox();
 bindEvents();
 hydrateFromIndexedDB();
 
@@ -212,9 +228,10 @@ async function idbSet(key, value) {
 }
 
 async function hydrateFromIndexedDB() {
-  const [savedProducts, savedHero] = await Promise.all([
+  const [savedProducts, savedHero, savedReturns] = await Promise.all([
     idbGet(STORAGE_PRODUCTS_KEY),
     idbGet(STORAGE_HERO_KEY),
+    idbGet(STORAGE_RETURNS_KEY),
   ]);
   if (Array.isArray(savedProducts)) {
     products = savedProducts;
@@ -225,6 +242,11 @@ async function hydrateFromIndexedDB() {
     heroConfig = { ...DEFAULT_HERO, ...savedHero };
     renderHero();
     syncHeroFormFields();
+  }
+  if (Array.isArray(savedReturns)) {
+    returnsList = savedReturns;
+    renderReturnStatusBox();
+    if (isAdmin) renderAdminReturnsList();
   }
 }
 
@@ -296,7 +318,7 @@ function saveCart() {
   localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
 }
 
-function loadReturns() {
+function loadReturnsSync() {
   try {
     const raw = localStorage.getItem(STORAGE_RETURNS_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -306,7 +328,12 @@ function loadReturns() {
 }
 
 function saveReturns() {
-  localStorage.setItem(STORAGE_RETURNS_KEY, JSON.stringify(returnsList));
+  idbSet(STORAGE_RETURNS_KEY, returnsList);
+  try {
+    localStorage.setItem(STORAGE_RETURNS_KEY, JSON.stringify(returnsList));
+  } catch {
+    // Guardado en IndexedDB
+  }
 }
 
 function formatPrice(value) {
@@ -589,23 +616,108 @@ function bindEvents() {
     showToast("Portada restablecida");
   });
 
-  // Segunda Vida / Devolución circular (-20%)
+  // Segunda Vida / Devolución circular (-20%) con foto, nombre completo, validación y aprobación admin
+  returnDropzone.addEventListener("click", (e) => {
+    if (e.target === returnRemoveImgBtn) return;
+    returnImageInput.click();
+  });
+
+  returnDropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      returnImageInput.click();
+    }
+  });
+
+  returnImageInput.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    compressImageFile(file, (dataUrl) => {
+      returnImageDataUrl = dataUrl;
+      returnPreviewImg.src = dataUrl;
+      returnDropzoneEmpty.hidden = true;
+      returnDropzonePreview.hidden = false;
+    });
+  });
+
+  returnDropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    returnDropzone.classList.add("dragover");
+  });
+
+  returnDropzone.addEventListener("dragleave", () => {
+    returnDropzone.classList.remove("dragover");
+  });
+
+  returnDropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    returnDropzone.classList.remove("dragover");
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      compressImageFile(file, (dataUrl) => {
+        returnImageDataUrl = dataUrl;
+        returnPreviewImg.src = dataUrl;
+        returnDropzoneEmpty.hidden = true;
+        returnDropzonePreview.hidden = false;
+      });
+    }
+  });
+
+  returnRemoveImgBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    clearReturnImage();
+  });
+
   returnForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    returnFormError.hidden = true;
+
+    const fullName = document.getElementById("returnFullName").value.trim();
+    const itemName = document.getElementById("returnItemName").value.trim();
+    const size = document.getElementById("returnItemSize").value;
+    const condition = document.getElementById("returnCondition").value;
+    const contact = document.getElementById("returnContact").value.trim();
+
+    if (!/\S+\s+\S+/.test(fullName)) {
+      showReturnError("Introduce tu nombre y apellidos completos.");
+      return;
+    }
+
+    if (!itemName) {
+      showReturnError("Indica qué prenda LOOPI quieres devolver.");
+      return;
+    }
+
+    if (!returnImageDataUrl) {
+      showReturnError("Sube una foto del estado actual de la prenda.");
+      return;
+    }
+
+    if (!isValidEmailOrPhone(contact)) {
+      showReturnError("Introduce un correo válido (ej. nombre@correo.com) o un teléfono válido (9 a 15 dígitos).");
+      return;
+    }
+
     const item = {
       id: `ret-${Date.now()}`,
-      name: document.getElementById("returnItemName").value.trim(),
-      size: document.getElementById("returnItemSize").value,
-      condition: document.getElementById("returnCondition").value,
-      family: document.getElementById("returnFamilyEmail").value.trim(),
+      fullName,
+      name: itemName,
+      size,
+      condition,
+      contact,
+      image: returnImageDataUrl,
+      status: "pendiente",
       date: new Date().toLocaleDateString("es-ES"),
     };
+
     returnsList.unshift(item);
+    lastReturnId = item.id;
+    localStorage.setItem(STORAGE_LAST_RETURN_ID_KEY, lastReturnId);
     saveReturns();
+
     if (isAdmin) renderAdminReturnsList();
-    returnForm.hidden = true;
-    returnSuccessBox.hidden = false;
-    showToast("Devolución registrada · Código LOOPI20 listo");
+    renderReturnStatusBox();
+    showToast("Solicitud enviada · Pendiente de revisión");
   });
 
   applyReturnDiscountBtn.addEventListener("click", () => {
@@ -615,17 +727,24 @@ function bindEvents() {
 
   newReturnBtn.addEventListener("click", () => {
     returnForm.reset();
+    clearReturnImage();
+    returnFormError.hidden = true;
+    lastReturnId = "";
+    localStorage.removeItem(STORAGE_LAST_RETURN_ID_KEY);
     returnSuccessBox.hidden = true;
     returnForm.hidden = false;
   });
 
   applyPromoBtn.addEventListener("click", () => {
     const code = cartPromoInput.value.trim().toUpperCase();
-    if (code === CIRCULAR_PROMO_CODE) {
+    const hasApprovedReturn = returnsList.some((r) => r.status === "aprobada");
+    if (code === CIRCULAR_PROMO_CODE && hasApprovedReturn) {
       activateCircularDiscount();
       cartPromoInput.value = "";
+    } else if (code === CIRCULAR_PROMO_CODE) {
+      showToast("Tu solicitud de Segunda Vida aún debe ser aprobada por administración.");
     } else {
-      showToast("Código no válido. Registra tu prenda en Segunda Vida para usar LOOPI20.");
+      showToast("Código no válido. Registra tu prenda en Segunda Vida.");
     }
   });
 
@@ -635,6 +754,59 @@ function bindEvents() {
     renderCart();
     showToast("Descuento retirado");
   });
+}
+
+function showReturnError(msg) {
+  returnFormError.textContent = msg;
+  returnFormError.hidden = false;
+}
+
+function clearReturnImage() {
+  returnImageDataUrl = "";
+  returnImageInput.value = "";
+  returnPreviewImg.src = "";
+  returnDropzoneEmpty.hidden = false;
+  returnDropzonePreview.hidden = true;
+}
+
+function isValidEmailOrPhone(value) {
+  if (!value) return false;
+  if (value.includes("@")) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  }
+  const formatOk = /^[+]?[\d\s\-().]{9,18}$/.test(value);
+  const digits = value.replace(/\D/g, "");
+  return formatOk && digits.length >= 9 && digits.length <= 15;
+}
+
+function renderReturnStatusBox() {
+  if (!lastReturnId) return;
+  const req = returnsList.find((r) => r.id === lastReturnId);
+  if (!req) return;
+
+  returnForm.hidden = true;
+  returnSuccessBox.hidden = false;
+  returnStatusBadge.className = "status-badge";
+
+  if (req.status === "aprobada") {
+    returnStatusBadge.classList.add("status-approved");
+    returnStatusBadge.textContent = "Solicitud aprobada";
+    returnStatusTitle.textContent = "¡Tu 20 % de descuento está listo!";
+    returnStatusDesc.textContent = `Hemos aprobado la devolución de «${req.name}». Usa este código en tu próxima compra:`;
+    returnPromoBox.hidden = false;
+  } else if (req.status === "rechazada") {
+    returnStatusBadge.classList.add("status-rejected");
+    returnStatusBadge.textContent = "Solicitud rechazada";
+    returnStatusTitle.textContent = "No hemos podido aprobar esta devolución";
+    returnStatusDesc.textContent = `La solicitud de «${req.name}» no cumple los requisitos en este momento.`;
+    returnPromoBox.hidden = true;
+  } else {
+    returnStatusBadge.classList.add("status-pending");
+    returnStatusBadge.textContent = "Pendiente de revisión";
+    returnStatusTitle.textContent = "Solicitud recibida";
+    returnStatusDesc.textContent = `Estamos revisando «${req.name}». Cuando administración la apruebe, aparecerá aquí tu código del 20 %.`;
+    returnPromoBox.hidden = true;
+  }
 }
 
 function activateCircularDiscount() {
@@ -652,19 +824,61 @@ function renderAdminReturnsList() {
   }
   adminReturnsList.innerHTML = "";
   returnsList.forEach((r) => {
+    const status = r.status || "pendiente";
+    const statusClass =
+      status === "aprobada"
+        ? "status-approved"
+        : status === "rechazada"
+        ? "status-rejected"
+        : "status-pending";
+    const statusLabel =
+      status === "aprobada"
+        ? "Aprobada"
+        : status === "rechazada"
+        ? "Rechazada"
+        : "Pendiente";
+
     const row = document.createElement("div");
     row.className = "admin-product-row";
     row.innerHTML = `
       <div class="admin-product-info">
+        ${r.image ? `<img src="${r.image}" alt="${escapeHtml(r.name)}" />` : ""}
         <div>
-          <strong>${escapeHtml(r.name)} (Talla ${escapeHtml(r.size)})</strong>
-          <span>${escapeHtml(r.condition)} · ${escapeHtml(r.family)} · ${escapeHtml(r.date)}</span>
+          <strong>${escapeHtml(r.name)} (Talla ${escapeHtml(r.size)}) <span class="status-badge ${statusClass}">${statusLabel}</span></strong>
+          <span>${escapeHtml(r.fullName || "")} · ${escapeHtml(r.contact || r.family || "")} · ${escapeHtml(r.condition)} · ${escapeHtml(r.date)}</span>
         </div>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm danger-text">Borrar</button>
+      <div class="admin-return-actions">
+        <button type="button" class="btn btn-primary btn-sm approve-return-btn">Aprobar</button>
+        <button type="button" class="btn btn-ghost btn-sm reject-return-btn">Rechazar</button>
+        <button type="button" class="btn btn-ghost btn-sm danger-text delete-return-btn">Borrar</button>
+      </div>
     `;
-    row.querySelector("button").addEventListener("click", () => {
+
+    row.querySelector(".approve-return-btn").addEventListener("click", () => {
+      r.status = "aprobada";
+      saveReturns();
+      renderAdminReturnsList();
+      renderReturnStatusBox();
+      showToast(`Devolución aprobada (${r.fullName || r.name})`);
+    });
+
+    row.querySelector(".reject-return-btn").addEventListener("click", () => {
+      r.status = "rechazada";
+      saveReturns();
+      renderAdminReturnsList();
+      renderReturnStatusBox();
+      showToast(`Devolución rechazada`);
+    });
+
+    row.querySelector(".delete-return-btn").addEventListener("click", () => {
       returnsList = returnsList.filter((item) => item.id !== r.id);
+      if (lastReturnId === r.id) {
+        lastReturnId = "";
+        localStorage.removeItem(STORAGE_LAST_RETURN_ID_KEY);
+        returnSuccessBox.hidden = true;
+        returnForm.hidden = false;
+      }
       saveReturns();
       renderAdminReturnsList();
     });

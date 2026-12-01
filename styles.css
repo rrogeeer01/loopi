@@ -1506,6 +1506,40 @@ kbd {
   }
 }
 
+.return-dropzone {
+  min-height: 130px;
+}
+
+.status-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+
+.status-pending {
+  background: var(--mustard-soft);
+  color: #7d5c1c;
+}
+
+.status-approved {
+  background: var(--olive-soft);
+  color: var(--olive);
+}
+
+.status-rejected {
+  background: var(--terracotta-soft);
+  color: var(--terracotta);
+}
+
+.admin-return-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
 .empty-state {
   grid-column: 1 / -1;
   text-align: center;
